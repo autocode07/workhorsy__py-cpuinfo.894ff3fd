@@ -1211,18 +1211,14 @@ def _get_cpu_info_from_cpufreq_info():
 		returncode, output = DataSource.cpufreq_info()
 		if returncode != 0:
 			return {}
-
-		hz_brand = output.split('current CPU frequency is')[1].split('\n')[0]
 		i = hz_brand.find('Hz')
 		assert(i != -1)
-		hz_brand = hz_brand[0 : i+2].strip().lower()
 
 		if hz_brand.endswith('mhz'):
 			scale = 6
 		elif hz_brand.endswith('ghz'):
-			scale = 9
+			pass
 		hz_brand = hz_brand.rstrip('mhz').rstrip('ghz').strip()
-		hz_brand = to_hz_string(hz_brand)
 
 		info = {
 			'hz_advertised' : to_friendly_hz(hz_brand, scale),
