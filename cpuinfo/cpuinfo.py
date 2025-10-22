@@ -529,7 +529,7 @@ def is_bit_set(reg, bit):
 	return is_set
 
 
-class CPUID(object):
+class CPUID():
 	def __init__(self):
 		# Figure out if SE Linux is on and in enforcing mode
 		self.is_selinux_enforcing = False
