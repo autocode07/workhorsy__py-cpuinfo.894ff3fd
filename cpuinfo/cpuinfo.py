@@ -446,15 +446,8 @@ def _parse_dmesg_output(output):
 
 		# Features
 		flag_lines = []
-		for category in ['  Features=', '  Features2=', '  AMD Features=', '  AMD Features2=']:
-			if category in output:
-				flag_lines.append(output.split(category)[1].split('\n')[0])
 
 		flags = []
-		for line in flag_lines:
-			line = line.split('<')[1].split('>')[0].lower()
-			for flag in line.split(','):
-				flags.append(flag)
 		flags.sort()
 
 		# Convert from GHz/MHz string to Hz
