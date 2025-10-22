@@ -906,58 +906,56 @@ class CPUID(object):
 		return flags
 
 	# http://en.wikipedia.org/wiki/CPUID#EAX.3D80000002h.2C80000003h.2C80000004h:_Processor_Brand_String
-	def get_processor_brand(self, max_extension_support):
-		processor_brand = ""
+def get_processor_brand(self, max_extension_support):
+	# Just return None if the processor brand feature is not supported
+	if max_extension_support < 0x80000004:
+		return None
 
-		# Processor brand string
-		if max_extension_support >= 0x80000004:
-			instructions = [
-				b"\xB8\x02\x00\x00\x80", # mov ax,0x80000002
-				b"\xB8\x03\x00\x00\x80", # mov ax,0x80000003
-				b"\xB8\x04\x00\x00\x80"  # mov ax,0x80000004
-			]
-			for instruction in instructions:
-				# EAX
-				eax = self._run_asm(
-					instruction,  # mov ax,0x8000000?
-					b"\x0f\xa2"   # cpuid
-					b"\x89\xC0"   # mov ax,ax
-					b"\xC3"       # ret
-				)
-
-				# EBX
-				ebx = self._run_asm(
-					instruction,  # mov ax,0x8000000?
-					b"\x0f\xa2"   # cpuid
-					b"\x89\xD8"   # mov ax,bx
-					b"\xC3"       # ret
-				)
-
-				# ECX
-				ecx = self._run_asm(
-					instruction,  # mov ax,0x8000000?
-					b"\x0f\xa2"   # cpuid
-					b"\x89\xC8"   # mov ax,cx
-					b"\xC3"       # ret
-				)
-
-				# EDX
-				edx = self._run_asm(
-					instruction,  # mov ax,0x8000000?
-					b"\x0f\xa2"   # cpuid
-					b"\x89\xD0"   # mov ax,dx
-					b"\xC3"       # ret
-				)
-
-				# Combine each of the 4 bytes in each register into the string
-				for reg in [eax, ebx, ecx, edx]:
-					for n in [0, 8, 16, 24]:
-						processor_brand += chr((reg >> n) & 0xFF)
-
-		# Strip off any trailing NULL terminators and white space
-		processor_brand = processor_brand.strip("\0").strip()
-
-		return processor_brand
+	processor_brand = ""
+	
+	# Get processor brand string from CPUID 0x80000002, 0x80000003, 0x80000004
+	for i in range(0x80000002, 0x80000005):
+		# EAX
+		eax = self._run_asm(
+			b"\xB8" + i.to_bytes(4, byteorder='little'),  # mov eax, i
+			b"\x0f\xa2",         # cpuid
+			b"\xC3"              # ret
+		)
+		
+		# EBX  
+		ebx = self._run_asm(
+			b"\xB8" + i.to_bytes(4, byteorder='little'),  # mov eax, i
+			b"\x0f\xa2",         # cpuid
+			b"\x89\xD8",         # mov eax, ebx
+			b"\xC3"              # ret
+		)
+		
+		# ECX
+		ecx = self._run_asm(
+			b"\xB8" + i.to_bytes(4, byteorder='little'),  # mov eax, i
+			b"\x0f\xa2",         # cpuid
+			b"\x89\xC8",         # mov eax, ecx  
+			b"\xC3"              # ret
+		)
+		
+		# EDX
+		edx = self._run_asm(
+			b"\xB8" + i.to_bytes(4, byteorder='little'),  # mov eax, i
+			b"\x0f\xa2",         # cpuid
+			b"\x89\xD0",         # mov eax, edx
+			b"\xC3"              # ret
+		)
+		
+		# Convert each register to 4 characters and append to brand string
+		for reg in [eax, ebx, ecx, edx]:
+			for n in [0, 8, 16, 24]:
+				char_code = (reg >> n) & 0xFF
+				if char_code != 0:  # Skip null bytes
+					processor_brand += chr(char_code)
+	
+	# Strip any trailing whitespace and return
+	processor_brand = processor_brand.strip()
+	return processor_brand if processor_brand else None
 
 	# http://en.wikipedia.org/wiki/CPUID#EAX.3D80000006h:_Extended_L2_Cache_Features
 	def get_cache(self, max_extension_support):
