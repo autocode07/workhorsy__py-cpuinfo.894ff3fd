@@ -1528,10 +1528,6 @@ def _get_cpu_info_from_sysctl():
 		return {}
 
 def _get_cpu_info_from_sysinfo():
-	'''
-	Returns the CPU info gathered from sysinfo.
-	Returns {} if sysinfo is not found.
-	'''
 	try:
 		# Just return {} if there is no sysinfo
 		if not DataSource.has_sysinfo():
@@ -1583,6 +1579,10 @@ def _get_cpu_info_from_sysinfo():
 		return info
 	except:
 		return {}
+	'''
+	Returns the CPU info gathered from sysinfo.
+	Returns {} if sysinfo is not found.
+	'''
 
 def _get_cpu_info_from_registry():
 	'''
