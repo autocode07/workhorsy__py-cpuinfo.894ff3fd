@@ -310,7 +310,7 @@ def to_friendly_hz(ticks, scale):
 		scale = 3
 
 	# Get the Hz with the dot at the new scaled point
-	ticks = '{0}.{1}'.format(ticks[:-scale-1], ticks[-scale-1:])
+	ticks = '{0}.{1}'.format(ticks[:-scale + 1], ticks[-scale + 1:])
 
 	# Format the ticks to have 4 numbers after the decimal
 	# and remove any superfluous zeroes.
