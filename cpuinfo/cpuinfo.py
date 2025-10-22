@@ -588,34 +588,35 @@ class CPUID(object):
 		fun = functype(address)
 		return fun, address
 
-	def _run_asm(self, *byte_code):
-		# Convert the byte code into a function that returns an int
-		restype = None
-		if DataSource.bits == '64bit':
-			restype = ctypes.c_uint64
-		else:
-			restype = ctypes.c_uint32
-		argtypes = ()
-		func, address = self._asm_func(restype, argtypes, byte_code)
+def _run_asm(self, *byte_code):
+	# Convert the byte code into a function that returns an int
+	restype = None
+	if DataSource.bits == '64bit':
+		restype = ctypes.c_uint64
+	else:
+		restype = ctypes.c_uint32
+	argtypes = ()
+	func, address = self._asm_func(restype, argtypes, byte_code)
 
-		# Call the byte code like a function
-		retval = func()
+	# Call the byte code like a function
+	retval = func()
 
-		size = ctypes.c_size_t(len(byte_code))
+	size = len(bytes.join(b'', byte_code))
 
-		# Free the function memory segment
-		if DataSource.is_windows:
-			MEM_RELEASE = ctypes.c_ulong(0x8000)
-			ctypes.windll.kernel32.VirtualFree(address, size, MEM_RELEASE)
-		else:
-			# Remove the executable tag on the memory
+	# Free the function memory segment
+	if DataSource.is_windows:
+		MEM_RELEASE = ctypes.c_ulong(0x8000)
+		ctypes.windll.kernel32.VirtualFree(address, ctypes.c_size_t(size), MEM_RELEASE)
+	else:
+		# Remove the executable tag on the memory
+		if not self.is_selinux_enforcing:
 			READ_WRITE = 0x1 | 0x2
 			if ctypes.pythonapi.mprotect(address, size, READ_WRITE) < 0:
 				raise Exception("Failed to mprotect")
 
-			ctypes.pythonapi.free(address)
+		ctypes.pythonapi.free(address)
 
-		return retval
+	return retval
 
 	# FIXME: We should not have to use different instructions to
 	# set eax to 0 or 1, on 32bit and 64bit machines.
