@@ -619,15 +619,15 @@ class CPUID(object):
 
 	# FIXME: We should not have to use different instructions to
 	# set eax to 0 or 1, on 32bit and 64bit machines.
-	def _zero_eax(self):
-		if DataSource.bits == '64bit':
-			return (
-				b"\x66\xB8\x00\x00" # mov eax,0x0"
-			)
-		else:
-			return (
-				b"\x31\xC0"         # xor ax,ax
-			)
+def _zero_eax(self):
+	if DataSource.bits == '64bit':
+		return (
+			b"\x66\xB8\x00\x00" # mov eax,0x0"
+		)
+	else:
+		return (
+			b"\x31\xC0"         # xor ax,ax
+		)
 
 	def _one_eax(self):
 		if DataSource.bits == '64bit':
