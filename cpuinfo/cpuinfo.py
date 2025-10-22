@@ -676,43 +676,6 @@ class CPUID(object):
 		return vendor_id
 
 	# http://en.wikipedia.org/wiki/CPUID#EAX.3D1:_Processor_Info_and_Feature_Bits
-	def get_info(self):
-		# EAX
-		eax = self._run_asm(
-			self._one_eax(),
-			b"\x0f\xa2"         # cpuid
-			b"\xC3"             # ret
-		)
-
-		# Get the CPU info
-		stepping = (eax >> 0) & 0xF # 4 bits
-		model = (eax >> 4) & 0xF # 4 bits
-		family = (eax >> 8) & 0xF # 4 bits
-		processor_type = (eax >> 12) & 0x3 # 2 bits
-		extended_model = (eax >> 16) & 0xF # 4 bits
-		extended_family = (eax >> 20) & 0xFF # 8 bits
-
-		return {
-			'stepping' : stepping,
-			'model' : model,
-			'family' : family,
-			'processor_type' : processor_type,
-			'extended_model' : extended_model,
-			'extended_family' : extended_family
-		}
-
-	# http://en.wikipedia.org/wiki/CPUID#EAX.3D80000000h:_Get_Highest_Extended_Function_Supported
-	def get_max_extension_support(self):
-		# Check for extension support
-		max_extension_support = self._run_asm(
-			b"\xB8\x00\x00\x00\x80" # mov ax,0x80000000
-			b"\x0f\xa2"             # cpuid
-			b"\xC3"                 # ret
-		)
-
-		return max_extension_support
-
-	# http://en.wikipedia.org/wiki/CPUID#EAX.3D1:_Processor_Info_and_Feature_Bits
 	def get_flags(self, max_extension_support):
 		# EDX
 		edx = self._run_asm(
