@@ -49,7 +49,7 @@ except ImportError as err:
 PY2 = sys.version_info[0] == 2
 
 
-class DataSource(object):
+class DataSource():
 	bits = platform.architecture()[0]
 	cpu_count = multiprocessing.cpu_count()
 	is_windows = platform.system().lower() == 'windows'
